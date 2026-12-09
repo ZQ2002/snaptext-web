@@ -369,10 +369,13 @@ async function runOCR() {
   ocrBusy = true;
   busy(true, '正在加载识别引擎（首次约 15MB）…', 0);
   try {
+    // 全部资源自托管（不用任何 CDN，国内网络也能用）；模型第一次下载后缓存在手机里
     const worker = await Tesseract.createWorker('chi_sim+eng', 1, {
-      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
-      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
-      langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+      workerPath: 'assets/worker.min.js',
+      corePath: 'assets/core',
+      langPath: 'assets/lang',
+      gzip: false,
+      cacheMethod: 'write',
       logger: (m) => {
         if (m && m.status) busy(true, m.status, m.progress || 0);
       }
