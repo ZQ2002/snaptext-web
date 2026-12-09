@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="截图编辑">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="description" content="识别截图里的文字、数字、单号，逐行改写后导出新截图。全部在本地完成，不上传图片。">
+<title>截图文字编辑</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icons/icon-180.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">截图编辑<small id="subtitle">识别 · 改写 · 导出</small></div>
+  <button class="btn ghost icon" id="helpBtn" aria-label="使用说明">?</button>
+  <label class="btn primary">选图<input id="file" type="file" accept="image/*" hidden></label>
+  <button class="btn" id="exportBtn" disabled>导出</button>
+</header>
+
+<main id="viewport">
+  <div id="stage" hidden>
+    <canvas id="view"></canvas>
+    <div id="hits"></div>
+    <div id="badge">原图</div>
+  </div>
+
+  <section id="empty">
+    <h1>改截图里的字，看不出来</h1>
+    <p class="lead">选一张截图，识别后点任意一行改数字、文字、单号。<br>合成时会重建底色、按原字号字重重绘，导出后和原图几乎无差。</p>
+    <div class="grid">
+      <label class="card">
+        <span class="ico">🖼</span>
+        <span><b>从相册选截图</b><span>支持 PNG / JPG / HEIC，原分辨率处理</span></span>
+        <input id="file2" type="file" accept="image/*" hidden>
+      </label>
+      <label class="card">
+        <span class="ico">📷</span>
+        <span><b>直接拍一张</b><span>拍屏幕、拍纸质单据都行</span></span>
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <button class="card" id="pasteBtn" type="button">
+        <span class="ico">📋</span>
+        <span><b>粘贴剪贴板图片</b><span>复制过的截图直接粘</span></span>
+      </button>
+    </div>
+    <p class="tip">
+      全部在你手机本地运算（WASM 识别引擎 + Canvas 合成），图片不会上传到任何服务器。<br>
+      第一次识别要下载约 6.4MB 识别模型，之后缓存在本机，断网也能用。
+    </p>
+  </section>
+</main>
+
+<section id="sheet" hidden>
+  <div class="row" style="margin-bottom:8px;">
+    <input id="textInput" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+           spellcheck="false" placeholder="输入要替换成的文字">
+  </div>
+  <div class="row">
+    <button class="tool" id="sizeMinus">A−</button>
+    <button class="tool" id="sizePlus">A+</button>
+    <button class="tool" id="weightBtn">常规</button>
+    <button class="tool" id="alignBtn">左对齐</button>
+    <label class="swatch" title="文字颜色"><input id="fgColor" type="color" value="#111111"></label>
+    <label class="swatch" title="底色"><input id="bgColor" type="color" value="#ffffff"></label>
+  </div>
+  <div class="row">
+    <button class="tool" id="nudgeLeft">←</button>
+    <button class="tool" id="nudgeUp">↑</button>
+    <button class="tool" id="nudgeDown">↓</button>
+    <button class="tool" id="nudgeRight">→</button>
+    <button class="tool danger" id="delBtn">删除</button>
+    <button class="tool" id="resetBtn">还原</button>
+    <button class="tool on" id="doneBtn">完成</button>
+  </div>
+  <div class="row" style="margin-top:8px;">
+    <button class="tool" id="addBtn" style="flex:0 0 auto;padding:9px 12px;">＋ 新增文字</button>
+    <button class="tool" id="undoBtn" style="flex:0 0 auto;padding:9px 12px;">撤销</button>
+    <button class="tool" id="compareBtn" style="flex:0 0 auto;padding:9px 12px;">按住看原图</button>
+    <span class="meta" id="meta"></span>
+  </div>
+  <div class="row" style="margin-top:8px;">
+    <span class="meta" style="margin-left:0;">缩放</span>
+    <button class="tool" data-zoom="1">适应</button>
+    <button class="tool" data-zoom="2">2×</button>
+    <button class="tool" data-zoom="3">3×</button>
+    <button class="tool" data-zoom="5">5×</button>
+    <button class="tool" id="reocrBtn" style="flex:0 0 auto;padding:9px 12px;">重新识别</button>
+  </div>
+</section>
+
+<div id="busy" hidden>
+  <div class="card">
+    <div class="spinner"></div>
+    <div id="busyText">处理中…</div>
+    <div id="busyBarWrap"><div id="busyBar"></div></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="help" hidden>
+  <div class="sheet">
+    <h3>怎么用</h3>
+    <ol>
+      <li>选图 → 等 2~6 秒识别（第一次要下模型）</li>
+      <li>点图上任意一行文字 → 底部输入框直接改</li>
+      <li>A−/A+ 调字号，点字重/对齐切换，色块改文字色和底色</li>
+      <li>「按住看原图」可以来回对比，检查有没有痕迹</li>
+      <li>「导出」出原分辨率 PNG，可直接存相册或分享</li>
+      <li>想更准：放大到 2×/3× 再点，或用「重新识别」</li>
+    </ol>
+    <button class="btn close" id="helpClose">知道了</button>
+  </div>
+</div>
+
+<script src="./assets/tesseract.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
