@@ -178,3 +178,34 @@ button, input, select { font: inherit; color: inherit; }
 #help .close { margin-top: 16px; width: 100%; }
 
 [hidden] { display: none !important; }
+
+/* ---------- 区域编辑 ---------- */
+#selLayer {
+  position: absolute; inset: 0; pointer-events: auto;
+  touch-action: none; cursor: crosshair; z-index: 6;
+}
+.selBox {
+  position: absolute; border: 1.5px solid var(--accent);
+  background: rgba(10,132,255,.10);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset;
+}
+.selBox .h {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--accent);
+  box-sizing: border-box;
+}
+.selBox .h[data-corner="nw"] { left: -9px; top: -9px; }
+.selBox .h[data-corner="ne"] { right: -9px; top: -9px; }
+.selBox .h[data-corner="sw"] { left: -9px; bottom: -9px; }
+.selBox .h[data-corner="se"] { right: -9px; bottom: -9px; }
+#regionBar {
+  background: var(--panel); border-top: 1px solid var(--line);
+  padding: 10px 12px calc(10px + var(--safe-bottom));
+  position: sticky; bottom: 0; z-index: 26;
+  box-shadow: 0 -12px 30px rgba(0,0,0,.5);
+}
+#regionBar .row { display: flex; gap: 7px; align-items: center; }
+#regionBar .row + .row { margin-top: 8px; }
+#regionBar .tool { flex: 1 1 0; }
+#regionBar .note { font-size: 11px; color: #6f6f79; margin-top: 8px; line-height: 1.5; }
+#regionBar input[type=range] { width: 100%; }

@@ -17,7 +17,9 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">截图编辑<small id="subtitle">识别 · 改写 · 导出</small></div>
+  <div class="brand">截图编辑<small id="subtitle">识别 · 改写 · 导出 · <b style="color:#7aa7ff">v10</b></small></div>
+  <button class="btn ghost icon" id="modeBtn" title="文字 / 区域">文字</button>
+  <button class="btn ghost icon" id="ocrModeBtn" title="识别引擎">本地</button>
   <button class="btn ghost icon" id="helpBtn" aria-label="使用说明">?</button>
   <label class="btn primary">选图<input id="file" type="file" accept="image/*" hidden></label>
   <button class="btn" id="exportBtn" disabled>导出</button>
@@ -27,6 +29,7 @@
   <div id="stage" hidden>
     <canvas id="view"></canvas>
     <div id="hits"></div>
+    <div id="selLayer" hidden></div>
     <div id="badge">原图</div>
   </div>
 
@@ -55,6 +58,36 @@
     </p>
   </section>
 </main>
+
+<section id="regionBar" hidden>
+  <div class="row">
+    <span class="meta" id="selInfo" style="margin-left:0;">拖出要修改的区域</span>
+  </div>
+  <div class="row">
+    <button class="tool" id="rErase">擦除</button>
+    <button class="tool" id="rColorize">换底色</button>
+    <button class="tool" id="rFill">填色</button>
+    <label class="swatch" title="颜色"><input id="rColor" type="color" value="#ffffff"></label>
+  </div>
+  <div class="row">
+    <button class="tool" id="rImage">贴图 / 换图标</button>
+    <button class="tool" id="rCopy">复制</button>
+    <button class="tool" id="rPaste">粘贴</button>
+    <button class="tool" id="rMosaic">马赛克</button>
+    <button class="tool" id="rAuto">自动元素</button>
+  </div>
+  <div class="row">
+    <button class="tool" id="rUndoOp">撤销一步</button>
+    <button class="tool" id="rClear">清空选区</button>
+    <button class="tool on" id="rDone">完成</button>
+    <label class="swatch" title="贴图圆角"><input id="rRadius" type="range" min="0" max="60" value="14"></label>
+  </div>
+  <div class="row" id="elList" style="overflow-x:auto;display:none;"></div>
+  <div class="note">选中区域后：换底色只改背景不动文字；贴图按等比裁切铺满；复制/粘贴可把图标或气泡搬到别处。</div>
+</section>
+
+<input id="imgFile" type="file" accept="image/*" hidden>
+
 
 <section id="sheet" hidden>
   <div class="row" style="margin-bottom:8px;">
@@ -106,14 +139,14 @@
 
 <div id="help" hidden>
   <div class="sheet">
-    <h3>怎么用</h3>
+    <h3>怎么用 <span style="font-size:12px;color:#7aa7ff">v10</span></h3>
     <ol>
       <li>选图 → 等 2~6 秒识别（第一次要下模型）</li>
       <li>点图上任意一行文字 → 底部输入框直接改</li>
       <li>A−/A+ 调字号，点字重/对齐切换，色块改文字色和底色</li>
       <li>「按住看原图」可以来回对比，检查有没有痕迹</li>
       <li>「导出」出原分辨率 PNG，可直接存相册或分享</li>
-      <li>想更准：放大到 2×/3× 再点，或用「重新识别」</li>
+      <li>想更准：顶部切到「高精度」（图片会上传到你自己的服务器跑 PaddleOCR），或用「重新识别」</li>
     </ol>
     <button class="btn close" id="helpClose">知道了</button>
   </div>

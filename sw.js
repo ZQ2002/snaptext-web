@@ -1,5 +1,5 @@
 /* 离线缓存：外壳用 network-first（保证更新），识别资源用 cache-first（省流量） */
-const VERSION = 'snaptext-v3';
+const VERSION = 'snaptext-v10';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './assets/icons/icon-180.png'];
 
 self.addEventListener('install', (e) => {
