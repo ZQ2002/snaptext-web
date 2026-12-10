@@ -952,3 +952,17 @@ document.addEventListener('drop', (e) => {
   const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
   if (f) readFile(f);
 });
+/* ---------------- 调试/自动化钩子（不影响正常使用） ---------------- */
+window.__snaptext = {
+  state: S,
+  /** 返回原分辨率合成结果的 dataURL，供自动化测试与排错使用 */
+  exportDataURL: function () {
+    return new Promise(function (resolve) {
+      const W = S.nat.w, H = S.nat.h;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      drawComposite(c.getContext('2d', { willReadFrequently: true }), W, H);
+      resolve(c.toDataURL('image/png'));
+    });
+  }
+};
